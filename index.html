@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="UTF-8">
+    <title>Decentralized message encryption program </title>
+    
+
+  </head>
+    
+  <body>
+  <!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Global Smart Crypt - Final Version</title>
+    <style>
+        :root { --primary: #00ff41; --bg: #050505; --card: #111; --text: #f0f0f0; --neon: #00d4ff; --gold: #ffd700; }
+        body { background: var(--bg); color: var(--text); font-family: 'Segoe UI', sans-serif; display: flex; flex-direction: column; align-items: center; padding: 10px; margin: 0; min-height: 100vh; }
+        
+        /* العنوان الوامض */
+        .header-banner { text-align: center; margin: 15px 0; animation: blink 2s infinite; }
+        @keyframes blink { 0%, 100% { opacity: 1; text-shadow: 0 0 20px var(--primary); } 50% { opacity: 0.5; text-shadow: none; } }
+        .header-banner h1 { font-size: 1.2rem; color: var(--primary); margin: 5px 0; }
+
+        .clock { color: var(--primary); font-family: monospace; font-size: 1.8rem; margin: 10px 0; text-shadow: 0 0 10px var(--primary); }
+        .container { background: var(--card); border: 2px solid var(--primary); border-radius: 20px; padding: 25px; width: 100%; max-width: 420px; text-align: center; box-sizing: border-box; box-shadow: 0 0 25px rgba(0,255,65,0.2); margin-bottom: 20px; }
+        
+        input, textarea, select { width: 100%; padding: 12px; margin: 8px 0; background: #000; border: 1px solid #333; color: var(--primary); border-radius: 10px; box-sizing: border-box; font-size: 1rem; text-align: center; outline: none; }
+        button { width: 100%; padding: 15px; background: var(--primary); color: #000; border: none; border-radius: 10px; font-weight: bold; cursor: pointer; margin-top: 10px; transition: 0.3s; }
+        
+        .hidden { display: none !important; }
+        .result-box { background: #080808; border: 1px solid var(--neon); padding: 15px; margin: 15px 0; min-height: 60px; border-radius: 12px; word-break: break-all; color: #fff; font-weight: bold; display: flex; align-items: center; justify-content: center; }
+        
+        .pay-section { margin: 20px 0; padding: 10px; background: #000; border-radius: 15px; border: 1px solid #222; }
+        .copy-btn { background: #222; color: #fff; padding: 5px 15px; font-size: 0.8rem; margin-top: 5px; border-radius: 5px; border:none; cursor:pointer; }
+
+        .stats-box { background: linear-gradient(45deg, #111, #1a1a1a); border: 1px double var(--gold); border-radius: 15px; padding: 15px; margin: 15px 0; }
+        .stat-line { display: flex; justify-content: space-between; font-size: 0.9rem; margin: 5px 0; border-bottom: 1px solid #333; padding-bottom: 5px; }
+
+        .footer { margin-top: auto; padding: 20px; width: 100%; text-align: center; border-top: 1px solid #222; }
+    </style>
+</head>
+<body dir="rtl">
+
+<div class="header-banner">
+    <h1 id="t-nav-title">🏴‍☠️ انضم لتشفير الرسائل اللامركزي</h1>
+</div>
+
+<div class="clock" id="clock">00:00:00</div>
+
+<select id="langToggle" onchange="updateUI()">
+    <option value="ar">العربية</option>
+    <option value="en">English</option>
+</select>
+
+<div id="login-page" class="container">
+    <h2 id="t-login-title">تسجيل الدخول للنظام</h2>
+    <input type="email" id="email" placeholder="البريد الإلكتروني">
+    <input type="password" id="pass" placeholder="كلمة المرور">
+    <button onclick="navTo('pin-page')" id="t-login-btn">دخول</button>
+</div>
+
+<div id="pin-page" class="container hidden">
+    <h2 id="t-pin-title">إعداد وتأكيد الرمز (PIN)</h2>
+    <p id="t-pin-desc" style="font-size: 0.8rem; color: #888;">أدخل الرمز ثم أكده للدخول لعدم الخربطة</p>
+    <input type="password" id="pin1" maxlength="4" placeholder="رمز جديد">
+    <input type="password" id="pin2" maxlength="4" placeholder="تأكيد الرمز">
+    <button onclick="checkPin()" id="t-pin-btn">تفعيل النظام</button>
+</div>
+
+<div id="app-page" class="container hidden">
+    <h2 id="t-app-title">محرك التشفير المترجم</h2>
+    <textarea id="inputField" rows="3" placeholder="اكتب رسالتك هنا..."></textarea>
+    
+    <div style="display: flex; gap: 10px;">
+        <button onclick="process(true)" id="t-enc-btn" style="flex:1">تشفير 🔒</button>
+        <button onclick="process(false)" id="t-dec-btn" style="flex:1">فك وترجمة 🔓</button>
+    </div>
+
+    <div class="result-box" id="outputField">...</div>
+    <button onclick="copyRes()" id="t-copy-btn" style="background:#333; color:#fff">نسخ النتيجة</button>
+
+    <div class="pay-section">
+        <h4 id="t-pay-h">طريقة الإيداع للمشاركة</h4>
+        <div style="margin-bottom:10px;">
+            <img src="https://cdn-icons-png.flaticon.com/512/174/174861.png" width="20"> PayPal
+            <div id="t-pay-p-desc" style="font-size: 0.7rem; color:#888">أودع 5$ عبر الباي بال لدخول القرعة</div>
+            <button class="copy-btn" onclick="copyVal('https://www.paypal.me/Zeze054', 'PayPal')">Copy</button>
+        </div>
+        <div>
+            <img src="https://cryptologos.cc/logos/tron-trx-logo.png" width="20"> Tron (TRC20)
+            <div id="t-pay-t-desc" style="font-size: 0.7rem; color:#888">أرسل 5 USDT عبر شبكة ترون</div>
+            <button class="copy-btn" onclick="copyVal('TXDNEnzXKBpP9WckNAFJ7rrLQo15VfTyWd', 'Tron')">Copy</button>
+        </div>
+    </div>
+
+    <div class="stats-box">
+        <div class="stat-line"><span id="t-stat-1">إجمالي الإيداعات:</span> <span style="color:var(--primary)">$1,450</span></div>
+        <div class="stat-line"><span id="t-stat-2">المشتركين في القرعة:</span> <span style="color:var(--neon)">290</span></div>
+        <div class="stat-line"><span id="t-stat-3">الجائزة القادمة:</span> <span style="color:var(--gold)">$500</span></div>
+    </div>
+
+    <button onclick="shareApp()" id="t-share-btn" style="background:var(--neon); color:#000;">📢 شارك الموقع</button>
+</div>
+
+<div class="footer">
+    <div style="color:var(--neon); font-size:0.9rem;">📧 grsoly26@gmail.com</div>
+    <div style="color:var(--neon); font-size:0.9rem; margin-top:5px;">📞 +1 800-SMART-CRYP</div>
+</div>
+
+<script>
+    const emojis = ["🚀", "💎", "🔥", "🛡️", "🌟", "⚡", "🧿", "🧠", "🔋", "🌍"];
+
+    const texts = {
+        ar: {
+            navTitle: "🏴‍☠️ انضم لتشفير الرسائل اللامركزي", loginTitle: "تسجيل الدخول للنظام", emailPh: "البريد الإلكتروني", passPh: "كلمة المرور", loginBtn: "دخول",
+            pinTitle: "إعداد وتأكيد الرمز (PIN)", pinDesc: "أدخل الرمز ثم أكده للدخول لعدم الخربطة", pinBtn: "تفعيل النظام", pin1Ph: "رمز جديد", pin2Ph: "تأكيد الرمز",
+            appTitle: "محرك التشفير المترجم", inputPh: "اكتب رسالتك هنا...", encBtn: "تشفير 🔒", decBtn: "فك وترجمة 🔓",
+            copyBtn: "نسخ النتيجة", payH: "لماذا تودع؟ اشترك في المسابقة", payP: "أودع 5$ عبر الباي بال لدخول القرعة",
+            payT: "أرسل 5 USDT عبر شبكة ترون للدخول", stat1: "إجمالي الإيداعات:", stat2: "المشتركين في القرعة:", stat3: "الجائزة القادمة:", shareBtn: "📢 شارك الموقع مع صديق"
+        },
+        en: {
+            navTitle: "🏴‍☠️ Join Decentralized Message Crypt", loginTitle: "System Login", emailPh: "Email Address", passPh: "Password", loginBtn: "Login",
+            pinTitle: "Confirm PIN Code", pinDesc: "Enter and confirm PIN to avoid mistakes", pinBtn: "Activate System", pin1Ph: "New PIN", pin2Ph: "Confirm PIN",
+            appTitle: "Smart Crypto Engine", inputPh: "Type your message here...", encBtn: "Encrypt 🔒", decBtn: "Decrypt 🔓",
+            copyBtn: "Copy Result", payH: "Why Deposit? Join the Contest", payP: "Deposit $5 via PayPal to enter draw",
+            payT: "Send 5 USDT via TRC20 to join", stat1: "Total Deposits:", stat2: "Contest Participants:", stat3: "Next Big Prize:", shareBtn: "📢 Share with a Friend"
+        }
+    };
+
+    function updateClock() {
+        const lang = document.getElementById('langToggle').value;
+        document.getElementById('clock').innerText = new Date().toLocaleTimeString(lang === 'ar' ? 'ar-EG' : 'en-US', {hour12: true});
+    }
+    setInterval(updateClock, 1000);
+
+    function updateUI() {
+        const l = document.getElementById('langToggle').value;
+        const d = texts[l];
+        document.body.dir = l === 'ar' ? 'rtl' : 'ltr';
+        
+        document.getElementById('t-nav-title').innerText = d.navTitle;
+        document.getElementById('t-login-title').innerText = d.loginTitle;
+        document.getElementById('email').placeholder = d.emailPh;
+        document.getElementById('pass').placeholder = d.passPh;
+        document.getElementById('t-login-btn').innerText = d.loginBtn;
+        
+        // إصلاح ترجمة حقول الـ PIN
+        document.getElementById('t-pin-title').innerText = d.pinTitle;
+        document.getElementById('t-pin-desc').innerText = d.pinDesc;
+        document.getElementById('pin1').placeholder = d.pin1Ph;
+        document.getElementById('pin2').placeholder = d.pin2Ph;
+        document.getElementById('t-pin-btn').innerText = d.pinBtn;
+
+        document.getElementById('t-app-title').innerText = d.appTitle;
+        document.getElementById('inputField').placeholder = d.inputPh;
+        document.getElementById('t-enc-btn').innerText = d.encBtn;
+        document.getElementById('t-dec-btn').innerText = d.decBtn;
+        document.getElementById('t-copy-btn').innerText = d.copyBtn;
+        document.getElementById('t-pay-h').innerText = d.payH;
+        document.getElementById('t-pay-p-desc').innerText = d.payP;
+        document.getElementById('t-pay-t-desc').innerText = d.payT;
+        document.getElementById('t-stat-1').innerText = d.stat1;
+        document.getElementById('t-stat-2').innerText = d.stat2;
+        document.getElementById('t-stat-3').innerText = d.stat3;
+        document.getElementById('t-share-btn').innerText = d.shareBtn;
+        updateClock();
+    }
+
+    function navTo(id) {
+        document.querySelectorAll('.container').forEach(c => c.classList.add('hidden'));
+        document.getElementById(id).classList.remove('hidden');
+    }
+
+    function checkPin() {
+        if(document.getElementById('pin1').value === document.getElementById('pin2').value && document.getElementById('pin1').value !== "") {
+            navTo('app-page');
+        } else {
+            alert(document.getElementById('langToggle').value === 'ar' ? "الرموز غير متطابقة!" : "PINs do not match!");
+        }
+    }
+
+    function process(isEnc) {
+        let input = document.getElementById('inputField').value;
+        let out = document.getElementById('outputField');
+        try {
+            if (isEnc) {
+                let b64 = btoa(unescape(encodeURIComponent(input)));
+                out.innerText = b64.split('').map(char => char + emojis[Math.floor(Math.random() * emojis.length)]).join('');
+            } else {
+                let clean = input.replace(/[🚀💎🔥🛡️🌟⚡🧿🧠🔋🌍]/g, '');
+                out.innerText = decodeURIComponent(escape(atob(clean)));
+            }
+        } catch (e) { out.innerText = "Error!"; }
+    }
+
+    function copyRes() {
+        navigator.clipboard.writeText(document.getElementById('outputField').innerText);
+        alert("Copied!");
+    }
+
+    function copyVal(val, name) {
+        navigator.clipboard.writeText(val);
+        alert(name + " Address Copied!");
+    }
+
+    function shareApp() {
+        if (navigator.share) { navigator.share({ title: 'Smart Crypt', url: window.location.href }); }
+        else { navigator.clipboard.writeText(window.location.href); alert("Link Copied!"); }
+    }
+</script>
+</body>
+</html>
+    
+  </body>
+  
+</html>
